@@ -12,7 +12,7 @@ A static, dependency-free bingo card generator. Plain HTML, CSS and JavaScript; 
 
 - **Encoding:** JSON, compressed with the browser's `CompressionStream("deflate-raw")`, then base64url. Links start with `1.` as a format version.
 - **Stable randomness:** each card's seed is SHA-256 of the template's item list, grid size and free-space setting, plus the card number. That seeds an `sfc32` PRNG feeding a Fisher-Yates shuffle with rejection sampling. Results are identical in every browser.
-- **What affects the cards:** only the items, rows, columns and whether there is a free space. The item list is trimmed, NFC-normalized and sorted first, so reordering lines doesn't change any card. Title, colors, font and free-space text can be changed freely.
+- **What affects the cards:** only the items, rows, columns and whether there is a free space. Each item is compared by a key (NFC-normalized, lowercased, whitespace removed) and the keys are sorted, so reordering lines, changing spacing or fixing capitalization doesn't change any card. Title, colors, font and free-space text can also be changed freely.
 - **Fewer items than squares:** the list is reshuffled and drawn again, so items repeat. The editor warns when this happens.
 - **Free space:** the center square; if the grid has no center (an even dimension), the four corners.
 - **Signature:** each card carries a 12-hex-digit SHA-256 signature over the full template hash, card number and squares. The full template hash is never on the card, so it can't be recomputed without the item list.

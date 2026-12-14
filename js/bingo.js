@@ -33,10 +33,26 @@ export function normalizeTemplate(t) {
   return s;
 }
 
-// The items that count: trimmed, non-empty, NFC-normalized, sorted by code unit
-// so that reordering the list does not change any card.
+// An item's identity for seeding and checking: NFC-normalized, lowercased,
+// all whitespace removed. toLowerCase() is locale-independent, so this is
+// the same in every browser.
+export function itemKey(item) {
+  return item.normalize("NFC").toLowerCase().replace(/\s+/g, "");
+}
+
+function byCodeUnit(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// The items that count, as typed (trimmed), sorted by key so that the list's
+// order, spacing and capitalization don't change any card.
 export function cleanItems(items) {
-  return items.map((x) => x.normalize("NFC").trim()).filter(Boolean).sort();
+  return items
+    .map((x) => x.normalize("NFC").trim())
+    .filter((x) => itemKey(x))
+    .map((x) => [itemKey(x), x])
+    .sort((a, b) => byCodeUnit(a[0], b[0]) || byCodeUnit(a[1], b[1]))
+    .map(([, x]) => x);
 }
 
 // Free cells: the center if there is one, otherwise the four corners.
@@ -50,11 +66,14 @@ export function cellsNeeded(t) {
   return t.rows * t.cols - freeCells(t.rows, t.cols, t.free).length;
 }
 
-// Only these fields decide which items land where. Title, colors, font and the
-// free-space label are cosmetic and can change without changing any card.
+// Only these fields decide which items land where. Title, colors, font, the
+// free-space label, and the items' order, spacing and capitalization are
+// cosmetic and can change without changing any card.
 function seedKey(t) {
-  return JSON.stringify(["bingo-v1", cleanItems(t.items), t.rows, t.cols, t.free]);
+  return JSON.stringify(["bingo-v2", cleanItems(t.items).map(itemKey), t.rows, t.cols, t.free]);
 }
+
+const cellKeys = (cells) => cells.map((c) => (c == null ? null : itemKey(c)));
 
 async function sha256(str) {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
@@ -130,7 +149,9 @@ export async function cardCells(t, n) {
 }
 
 export async function signCard(hash, n, cells) {
-  return hex(await sha256(JSON.stringify(["bingo-sig-v1", hash, n, cells]))).slice(0, 12);
+  // Signed by key, so fixing an item's spacing or capitalization later
+  // doesn't invalidate cards already handed out.
+  return hex(await sha256(JSON.stringify(["bingo-sig-v2", hash, n, cellKeys(cells)]))).slice(0, 12);
 }
 
 // The self-contained payload for a card link. No item list, no template link.
@@ -164,7 +185,7 @@ export async function verifyCard(t, card) {
   const hash = await templateHash(t);
   const expected = await cardCells(t, card.n);
   const sig = await signCard(hash, card.n, card.cells);
-  const same = expected && JSON.stringify(expected) === JSON.stringify(card.cells);
+  const same = expected && JSON.stringify(cellKeys(expected)) === JSON.stringify(cellKeys(card.cells));
   if (same && sig === card.s) return { ok: true, reason: `Card #${card.n} matches this template.` };
   if (same) return { ok: false, reason: `Card #${card.n} has the right squares but its signature doesn't match.` };
   if (sig === card.s) return { ok: false, reason: "Signature matches but squares differ (this shouldn't happen)." };

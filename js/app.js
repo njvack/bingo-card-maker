@@ -1,7 +1,7 @@
 // index.html: the template editor.
 import { encode, decode } from "./codec.js";
 import {
-  DEFAULTS, normalizeTemplate, cleanItems, cellsNeeded, freeCells,
+  DEFAULTS, normalizeTemplate, cleanItems, itemKey, cellsNeeded, freeCells,
   templateHash, buildCard, verifyCard,
 } from "./bingo.js";
 import { FONTS, renderCard, fitText } from "./render.js";
@@ -178,7 +178,7 @@ function readForm() {
 function updateCounts() {
   const items = cleanItems(state.items);
   const need = cellsNeeded(state);
-  const unique = new Set(items).size;
+  const unique = new Set(items.map(itemKey)).size;
   $("item-count").textContent = `${items.length} item${items.length === 1 ? "" : "s"} · ${need} squares to fill per card`;
   const warn = $("item-warn");
   const msgs = [];
