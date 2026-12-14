@@ -1,0 +1,47 @@
+/* Shared page chrome for the card and print pages. */
+* { box-sizing: border-box; }
+html { background: #eceef1; }
+body {
+  margin: 0;
+  padding: 24px 16px 48px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+}
+.sheet {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  padding: 32px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+}
+.toolbar {
+  max-width: 720px;
+  margin: 0 auto 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.toolbar .note { margin-right: auto; color: #555; font-size: 14px; }
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #b8bec6;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover { background: #f3f5f7; }
+.error { max-width: 720px; margin: 40px auto; padding: 16px; background: #fff3f2; border: 1px solid #e3b3ad; border-radius: 6px; }
+
+@media (max-width: 600px) {
+  body { padding: 8px; }
+  .sheet { padding: 12px; }
+}
+
+@media print {
+  html, body { background: #fff; padding: 0; }
+  .toolbar, .error { display: none; }
+  .sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+}

@@ -1,0 +1,80 @@
+/* A bingo card. Sizes are in cqi (percent of the card's width) so the card
+   scales as one piece: on screen, in the preview, and on paper. */
+
+.card {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--text);
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.card-title {
+  margin: 0 0 2cqi;
+  font-size: 9cqi;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--grid);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  border: 0.8cqi solid var(--grid);
+}
+
+.cell {
+  --fit: 1;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 0;
+  padding: calc(6cqi / var(--cols));
+  border: 0.3cqi solid var(--grid);
+  text-align: center;
+  font-size: calc(var(--fit) * 18cqi / var(--cols));
+  line-height: 1.15;
+  hyphens: manual;
+}
+
+.cell-text {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+
+.cell.squeezed .cell-text {
+  overflow-wrap: anywhere;
+}
+
+.cell.free {
+  background: color-mix(in srgb, var(--grid) 14%, #fff);
+  color: var(--grid);
+  font-weight: 700;
+}
+
+.card-foot {
+  margin: 1.2cqi 0 0;
+  font-size: 1.8cqi;
+  text-align: right;
+  color: color-mix(in srgb, var(--text) 55%, #fff);
+  font-variant-numeric: tabular-nums;
+}
+
+@page {
+  margin: 0.5in;
+}
+
+@media print {
+  .card {
+    /* Fit portrait Letter or A4, leaving room for the title. */
+    width: min(100%, calc(8.8in * var(--cols) / (var(--rows) + 1.3)));
+    margin: 0 auto;
+    break-inside: avoid;
+  }
+}

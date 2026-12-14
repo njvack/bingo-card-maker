@@ -1,0 +1,152 @@
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #f4f5f7;
+  --panel: #fff;
+  --line: #d5d9de;
+  --ink: #1a1a1a;
+  --muted: #5f6b73;
+  --accent: #1f3a93;
+  --warn-bg: #fff6e0;
+  --warn-line: #e6c36a;
+  --ok-bg: #e9f6ec;
+  --ok-line: #8fca9c;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+.top h1 { margin: 0; font-size: 22px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+  align-items: start;
+}
+.side { display: grid; gap: 20px; }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.panel h2 { margin: 0 0 12px; font-size: 17px; }
+.editor { position: sticky; top: 16px; }
+@media (max-width: 800px) { .editor { position: static; } }
+
+.field { display: grid; gap: 4px; margin-bottom: 12px; }
+.field > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field.small { width: 7.5em; }
+.field.grow, .grow { flex: 1; min-width: 0; }
+.row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.row + .row { margin-top: 0; }
+.check { display: flex; gap: 6px; align-items: center; margin-bottom: 20px; white-space: nowrap; font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input:not([type]), input[type="number"], select, textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+textarea { resize: vertical; line-height: 1.4; }
+input:disabled { opacity: 0.5; }
+
+button {
+  padding: 6px 14px;
+  border: 1px solid #b8bec6;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover { background: #f0f2f5; }
+.buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#print, #links { border-color: var(--accent); }
+#print { background: var(--accent); color: #fff; }
+#print:hover { background: #18307a; }
+
+button.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+button.linkish.danger { color: #a3342a; font-size: 13px; }
+
+.hint { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+.muted { color: var(--muted); font-weight: normal; font-size: 13px; }
+.warn, .ok {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+.ok { background: var(--ok-bg); border: 1px solid var(--ok-line); }
+#verify-out { margin-top: 10px; }
+
+.colors { border: 0; padding: 0; margin: 0 0 12px; }
+.colors legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.swatch[aria-pressed="true"], .swatch.custom.on { box-shadow: 0 0 0 2px var(--ink); }
+.swatch.custom {
+  position: relative;
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+  overflow: hidden;
+}
+.swatch.custom.on { background: var(--c); }
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preview {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+#links-text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; white-space: pre; }
+
+.saved { list-style: none; margin: 12px 0 0; padding: 0; }
+.saved li { padding: 6px 0; border-top: 1px solid #eceef1; }
+.saved li.current > button:first-child { font-weight: 700; }
