@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Card Maker</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body>
+<header class="top">
+  <h1>Bingo Card Maker</h1>
+  <button type="button" id="new-template">New template</button>
+</header>
+
+<main class="layout">
+  <form id="form" class="panel editor" autocomplete="off" onsubmit="return false">
+    <h2>Template</h2>
+
+    <label class="field">
+      <span>Title</span>
+      <input name="title" maxlength="80">
+    </label>
+
+    <label class="field">
+      <span>Items, one per line</span>
+      <textarea name="items" rows="14" spellcheck="true" placeholder="Someone says “synergy”&#10;Dog appears on camera&#10;“Can you see my screen?”&#10;…"></textarea>
+    </label>
+    <p class="hint" id="item-count"></p>
+    <p class="warn" id="item-warn" hidden></p>
+
+    <div class="row">
+      <label class="field small"><span>Columns</span><input name="cols" type="number" min="2" max="10" step="1"></label>
+      <label class="field small"><span>Rows</span><input name="rows" type="number" min="2" max="10" step="1"></label>
+      <label class="field small"><span>Font</span><select name="font"></select></label>
+    </div>
+
+    <div class="row">
+      <label class="check"><input name="free" type="checkbox"> Free space</label>
+      <label class="field grow"><span class="sr">Free space text</span><input name="freeText" maxlength="40" placeholder="FREE"></label>
+    </div>
+    <p class="hint" id="free-hint"></p>
+
+    <fieldset class="colors">
+      <legend>Grid color</legend>
+      <div class="swatches" data-for="grid"></div>
+    </fieldset>
+    <fieldset class="colors">
+      <legend>Text color</legend>
+      <div class="swatches" data-for="text"></div>
+    </fieldset>
+  </form>
+
+  <div class="side">
+    <section class="panel">
+      <h2>Preview <span class="muted" id="preview-label"></span></h2>
+      <div id="preview" class="preview"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Make cards</h2>
+      <div class="row">
+        <label class="field small"><span>First card #</span><input id="from" type="number" min="1" step="1"></label>
+        <label class="field small"><span>How many</span><input id="count" type="number" min="1" max="500" step="1" value="10"></label>
+      </div>
+      <p class="hint" id="made"></p>
+      <p class="warn" id="dup-warn" hidden></p>
+      <div class="buttons">
+        <button type="button" id="print">Open printable cards</button>
+        <button type="button" id="links">Make card links</button>
+      </div>
+      <div id="links-out" hidden>
+        <textarea id="links-text" rows="6" readonly></textarea>
+        <div class="buttons">
+          <button type="button" id="copy-links">Copy all</button>
+          <span class="muted" id="copy-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Check a card</h2>
+      <p class="hint">Paste a card link to see whether it came from this template unchanged.</p>
+      <div class="row">
+        <input id="verify-in" class="grow" placeholder="https://…/card.html#1.…">
+        <button type="button" id="verify">Check</button>
+      </div>
+      <p id="verify-out" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2>Saved in this browser</h2>
+      <p class="hint">Templates save here when you make cards or press Save. They stay in this browser only; bookmark the page to keep a copy elsewhere.</p>
+      <div class="buttons"><button type="button" id="save">Save</button><span class="muted" id="save-status"></span></div>
+      <ul id="saved" class="saved"></ul>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
