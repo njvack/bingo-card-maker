@@ -222,15 +222,15 @@ let previewToken = 0;
 async function updatePreview() {
   const token = ++previewToken;
   const box = $("preview");
-  const n = Math.max(1, parseInt($("from").value, 10) || 1);
-  const card = await buildCard(state, n, hash);
+  // Card #0 is the sample: real cards start at #1, so it never collides.
+  const card = await buildCard(state, 0, hash);
   if (token !== previewToken) return;
   if (!card) {
     $("preview-label").textContent = "";
     box.innerHTML = '<p class="muted">Add some items to see a card.</p>';
     return;
   }
-  $("preview-label").textContent = `card #${n}`;
+  $("preview-label").textContent = "sample card #0";
   const node = renderCard(card);
   box.replaceChildren(node);
   fitText(node);
@@ -239,7 +239,13 @@ async function updatePreview() {
 // ---------- change handling ----------
 
 let hashTimer = 0;
-async function changed({ updateUrl = true } = {}) {
+// Resolves once `hash` and `id` match `state`; actions wait on it.
+let pending = Promise.resolve();
+function changed(opts) {
+  pending = applyChange(opts);
+  return pending;
+}
+async function applyChange({ updateUrl = true } = {}) {
   updateCounts();
   const newHash = await templateHash(state);
   const idChanged = newHash !== hash;
@@ -291,6 +297,7 @@ function cardBase() {
 }
 
 async function makeLinks() {
+  await pending;
   if (!cleanItems(state.items).length) return;
   const { from, to } = range();
   const lines = [];
@@ -307,10 +314,15 @@ async function makeLinks() {
 
 async function openPrint() {
   if (!cleanItems(state.items).length) return;
+  // Open the tab now, while the click still counts as a user gesture, so
+  // popup blockers allow it; fill in the address once the link is built.
+  const win = window.open("", "_blank");
+  await pending;
   const { from, to } = range();
   const url = new URL("print.html", location.href).href.split("#")[0] + "#" + (await encode({ tpl: state, from, to }));
   saveCurrent(to);
-  window.open(url, "_blank");
+  if (win) win.location.href = url;
+  else location.href = url;
   advance();
 }
 
@@ -318,7 +330,6 @@ async function openPrint() {
 function advance() {
   $("from").dataset.touched = "";
   updateMade();
-  updatePreview();
 }
 
 async function verify() {
@@ -340,6 +351,7 @@ async function verify() {
     out.className = "warn";
     return;
   }
+  await pending;
   const r = await verifyCard(state, card);
   out.textContent = (r.ok ? "✓ " : "✗ ") + r.reason;
   out.className = r.ok ? "ok" : "warn";
@@ -352,15 +364,23 @@ for (const [key, { label }] of Object.entries(FONTS)) {
 }
 buildSwatches();
 
-form.addEventListener("input", () => { readForm(); changed(); });
+// The item list updates on a new line, a paste or cut, or leaving the box
+// (the change event), so the preview doesn't reshuffle on every keystroke.
+const ITEM_COMMITS = new Set(["insertLineBreak", "insertParagraph", "insertFromPaste", "insertFromDrop", "deleteByCut"]);
+form.addEventListener("input", (e) => {
+  if (e.target.name === "items" && !ITEM_COMMITS.has(e.inputType)) return;
+  readForm();
+  changed();
+});
 form.addEventListener("change", () => { readForm(); changed(); });
-$("from").addEventListener("input", (e) => { e.target.dataset.touched = "1"; updateDupWarn(); updatePreview(); });
+$("from").addEventListener("input", (e) => { e.target.dataset.touched = "1"; updateDupWarn(); });
 $("count").addEventListener("input", updateDupWarn);
 $("print").onclick = openPrint;
 $("links").onclick = makeLinks;
 $("verify").onclick = verify;
 $("verify-in").addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); });
-$("save").onclick = () => {
+$("save").onclick = async () => {
+  await pending;
   if (!cleanItems(state.items).length) {
     $("save-status").textContent = "Add some items first.";
     return;
